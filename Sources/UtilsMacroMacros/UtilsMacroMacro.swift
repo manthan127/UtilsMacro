@@ -7,7 +7,7 @@ import Foundation
 
 public struct StaticURLMacro: BaseStringToUrlMacro {
     static func validateInput(string: String) throws {
-        if URL(string: string) == nil {
+        if Foundation.URL(string: string) == nil {
             throw StaticURLMacroError.invalidURL
         }
     }
@@ -17,14 +17,14 @@ public struct StaticURLMacro: BaseStringToUrlMacro {
     }
 }
 
-#if canImport(UIKit)
+#if os(iOS)
 import UIKit
 import SwiftUI
 
 public struct StaticSystemUIImage: BaseStringToUrlMacro {
     static func validateInput(string: String) throws {
         if UIImage(systemName: string) == nil {
-            throw StaticURLMacroError.invalidURL
+            throw StaticURLMacroError.invalidImageName
         }
     }
     
@@ -37,7 +37,7 @@ public struct StaticSystemUIImage: BaseStringToUrlMacro {
 public struct StaticSystemImage: BaseStringToUrlMacro {
     static func validateInput(string: String) throws {
         if UIImage(systemName: string) == nil {
-            throw StaticURLMacroError.invalidURL
+            throw StaticURLMacroError.invalidImageName
         }
     }
     
@@ -47,9 +47,52 @@ public struct StaticSystemImage: BaseStringToUrlMacro {
 }
 #endif
 
+#if canImport(SwiftUI)
+import SwiftUI
+extension Color {
+    init(hex: String) throws {
+        var hex = hex
+        if hex.hasPrefix("#") {
+            hex = String(hex.dropFirst())
+        }
+        
+        var int: UInt64 = 0
+        Scanner(string: hex).scanHexInt64(&int)
+        
+        let a, r, g, b: UInt64
+        switch hex.count {
+        case 6:
+            (r, g, b, a) = (int >> 16, int >> 8 & 0xFF, int & 0xFF, 255)
+        case 8:
+            (r, g, b, a) = (int >> 24 & 0xFF, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
+        default:
+            throw StaticURLMacroError.invalidImageName
+        }
+        
+        self.init(
+            .sRGB,
+            red: Double(r) / 255,
+            green: Double(g) / 255,
+            blue:  Double(b) / 255,
+            opacity: Double(a) / 255
+        )
+    }
+}
+
+public struct StaticHexColor: BaseStringToUrlMacro {
+    static func validateInput(string: String) throws {
+        let _ = try Color(hex: string)
+    }
+    
+    static func returnValue(input: SwiftSyntax.ExprSyntax) -> SwiftSyntax.ExprSyntax {
+        "try! Color(hex: \(input))"
+    }
+}
+#endif
+
 @main
 struct UtilsMacroPlugin: CompilerPlugin {
-#if canImport(UIKit)
+#if os(iOS)
     static let extraMacros: [Macro.Type] = [
         StaticSystemUIImage.self,
         StaticSystemImage.self

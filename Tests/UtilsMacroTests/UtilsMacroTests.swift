@@ -43,7 +43,7 @@ final class UtilsMacroTests: XCTestCase {
     }
 }
 
-#if canImport(UIKit)
+#if os(iOS)
 import UIKit
 import SwiftUI
 extension UtilsMacroTests {
