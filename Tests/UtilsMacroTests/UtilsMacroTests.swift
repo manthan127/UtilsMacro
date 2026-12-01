@@ -4,9 +4,10 @@ import SwiftSyntaxMacros
 import SwiftSyntaxMacrosTestSupport
 import XCTest
 
-// Macro implementations build for the host, so the corresponding module is not available when cross-compiling. Cross-compiled tests may still make use of the macro itself in end-to-end tests.
+// Macro implementations build for the host, so the corresponding module is not available when cross-compiling.
+// Cross-compiled tests may still make use of the macro itself in end-to-end tests.
 #if canImport(UtilsMacroMacros)
-import UtilsMacroMacros
+@testable import UtilsMacroMacros
 
 final class UtilsMacroTests: XCTestCase {
     private let macros: [String: Macro.Type] = [
@@ -22,21 +23,24 @@ final class UtilsMacroTests: XCTestCase {
     }
 
     func testInvalidURLThrowsError() {
+        let input = #"#staticURL("https://example.com invalid text")"#
         assertMacroExpansion(
-            #"#staticURL("not a url")"#,
-            expandedSource: #"Foundation.URL(string: "not a url")!"#,
+            input,
+            expandedSource: input,
             diagnostics: [
-                DiagnosticSpec(message: "Argument is not a valid URL", line: 1, column: 1)
+                DiagnosticSpec(message: StaticURLMacroError.invalidURL.rawValue, line: 1, column: 1)
             ],
             macros: macros
         )
     }
 
     func testNotAStringLiteral() {
-        assertMacroExpansion("#staticURL(123)",
-            expandedSource: "#staticURL(123)",
+        let input = "#staticURL(123)"
+        assertMacroExpansion(
+            input,
+            expandedSource: input,
             diagnostics: [
-                DiagnosticSpec(message: "Argument is not a string literal", line: 1, column: 1)
+                DiagnosticSpec(message: StaticURLMacroError.notAStringLiteral.rawValue, line: 1, column: 1)
             ],
             macros: macros
         )

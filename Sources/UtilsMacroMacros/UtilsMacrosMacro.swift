@@ -5,7 +5,7 @@ import SwiftSyntaxMacros
 
 import Foundation
 
-public struct StaticURLMacro: BaseStringToUrlMacro {
+public struct StaticURLMacro: StringToDataTypeMacro {
     static func validateInput(string: String) throws {
         if Foundation.URL(string: string) == nil {
             throw StaticURLMacroError.invalidURL
@@ -21,7 +21,7 @@ public struct StaticURLMacro: BaseStringToUrlMacro {
 import UIKit
 import SwiftUI
 
-public struct StaticSystemUIImage: BaseStringToUrlMacro {
+public struct StaticSystemUIImage: StringToDataTypeMacro {
     static func validateInput(string: String) throws {
         if UIImage(systemName: string) == nil {
             throw StaticURLMacroError.invalidImageName
@@ -34,7 +34,7 @@ public struct StaticSystemUIImage: BaseStringToUrlMacro {
 }
 
 
-public struct StaticSystemImage: BaseStringToUrlMacro {
+public struct StaticSystemImage: StringToDataTypeMacro {
     static func validateInput(string: String) throws {
         if UIImage(systemName: string) == nil {
             throw StaticURLMacroError.invalidImageName
@@ -79,7 +79,7 @@ extension Color {
     }
 }
 
-public struct StaticHexColor: BaseStringToUrlMacro {
+public struct StaticHexColor: StringToDataTypeMacro {
     static func validateInput(string: String) throws {
         let _ = try Color(hex: string)
     }
@@ -103,5 +103,7 @@ struct UtilsMacroPlugin: CompilerPlugin {
 
     let providingMacros: [Macro.Type] = [
         StaticURLMacro.self,
+        DecodedFromString.self,
+        TableMacro.self,
     ] + UtilsMacroPlugin.extraMacros
 }

@@ -4,13 +4,13 @@ import SwiftSyntaxMacros
 
 import Foundation
 
-protocol BaseStringToUrlMacro: ExpressionMacro {
+protocol StringToDataTypeMacro: ExpressionMacro {
     static func validateInput(string: String) throws
     
     static func returnValue(input: ExprSyntax) -> ExprSyntax
 }
 
-extension BaseStringToUrlMacro {
+extension StringToDataTypeMacro {
     public static func expansion(
         of node: some FreestandingMacroExpansionSyntax,
         in context: some MacroExpansionContext
