@@ -28,7 +28,7 @@ final class UtilsMacroTests: XCTestCase {
             input,
             expandedSource: input,
             diagnostics: [
-                DiagnosticSpec(message: StaticURLMacroError.invalidURL.rawValue, line: 1, column: 1)
+                DiagnosticSpec(message: UtilsMacroError.invalidURL.description, line: 1, column: 1)
             ],
             macros: macros
         )
@@ -40,7 +40,7 @@ final class UtilsMacroTests: XCTestCase {
             input,
             expandedSource: input,
             diagnostics: [
-                DiagnosticSpec(message: StaticURLMacroError.notAStringLiteral.rawValue, line: 1, column: 1)
+                DiagnosticSpec(message: UtilsMacroError.notAStringLiteral.description, line: 1, column: 1)
             ],
             macros: macros
         )
@@ -52,8 +52,8 @@ import UIKit
 import SwiftUI
 extension UtilsMacroTests {
     private let uikitMacros: [String: Macro.Type] = [
-        "staticSystemUIImage": StaticSystemUIImage.self,
-        "staticSystemImage" : StaticSystemImage.self
+        "staticSystemUIImage": StaticSystemUIImageMacro.self,
+        "staticSystemImage" : StaticSystemImageMacro.self
     ]
     
     func testChevronUIKit() {

@@ -9,14 +9,14 @@ import XCTest
 @testable import UtilsMacroMacros
 
 let testMacros: [String: Macro.Type] = [
-    "dable": TableMacro.self,
-    "decodedFromString": DecodedFromString.self
+    "autoDecodable": AutoDecodableMacro.self,
+    "decodedFromString": DecodedFromStringMacro.self
 ]
 
 final class DecodingMacroTests: XCTestCase {
     var decodeFunc: String {
     """
-    static func decodeFuncKeyed<Value: Decodable & LosslessStringConvertible, C: CodingKey>(
+    static func decodeLenient<Value: Decodable & LosslessStringConvertible, C: CodingKey>(
         container: KeyedDecodingContainer<C>,
         forKey key: C
     ) throws -> Value {
@@ -38,9 +38,9 @@ final class DecodingMacroTests: XCTestCase {
     }
     func makeDecodeFuncLine(name: String, defaultValue: String? = nil)-> String {
         if let defaultValue {
-            "self.\(name) = (try? Self.decodeFuncKeyed(container: container, forKey: .\(name))) ?? " + defaultValue
+            "self.\(name) = (try? Self.decodeLenient(container: container, forKey: .\(name))) ?? " + defaultValue
         } else {
-            "self.\(name) = try Self.decodeFuncKeyed(container: container, forKey: .\(name))"
+            "self.\(name) = try Self.decodeLenient(container: container, forKey: .\(name))"
         }
     }
     
@@ -55,7 +55,7 @@ final class DecodingMacroTests: XCTestCase {
     func testMacro() throws {
         assertMacroExpansion(
             """
-            @dable
+            @autoDecodable
             struct x {
                 @decodedFromString(name: "from_ser") let x: Int
                 @decodedFromString(defaultValue: 0.55) let y: Double

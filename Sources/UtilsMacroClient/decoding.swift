@@ -1,6 +1,6 @@
 import UtilsMacro
 
-@dable
+@autoDecodable
 struct x {
     @decodedFromString(name: "from_ser") let x: Int
     @decodedFromString(defaultValue: 0.55) let y: Double

@@ -1,0 +1,31 @@
+import SwiftSyntax
+#if canImport(UIKit)
+import UIKit
+import SwiftUI
+
+/// The implementation behind the `#staticSystemUIImage` macro.
+struct StaticSystemUIImageMacro: StringLiteralExpressionMacro {
+    static func validateInput(string: String) throws {
+        if UIImage(systemName: string) == nil {
+            throw UtilsMacroError.invalidImageName
+        }
+    }
+    
+    static func returnValue(input: ExprSyntax) -> ExprSyntax {
+        "UIKit.UIImage(systemName: \(input.quated))"
+    }
+}
+
+/// The implementation behind the `#staticSystemImage` macro.
+struct StaticSystemImageMacro: StringLiteralExpressionMacro {
+    static func validateInput(string: String) throws {
+        if UIImage(systemName: string) == nil {
+            throw UtilsMacroError.invalidImageName
+        }
+    }
+    
+    static func returnValue(input: ExprSyntax) -> ExprSyntax {
+        "SwiftUI.Image(systemName: \(input.quated))"
+    }
+}
+#endif
