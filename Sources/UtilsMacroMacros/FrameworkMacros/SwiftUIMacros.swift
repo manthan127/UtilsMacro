@@ -1,10 +1,10 @@
-import SwiftSyntax
 #if canImport(SwiftUI)
+import SwiftSyntax
 import SwiftUI
 
 /// The implementation behind the `#staticHexColor` macro.
-struct StaticHexColorMacro: StringLiteralExpressionMacro {
-    static func getD(hex: String) -> (Double, Double, Double, Double)? {
+public struct StaticHexColorMacro: StringLiteralExpressionMacro {
+    static func getColorComponents(hex: String) -> (Double, Double, Double, Double)? {
         var hex = hex
         if hex.hasPrefix("#") {
             hex = String(hex.dropFirst())
@@ -23,18 +23,18 @@ struct StaticHexColorMacro: StringLiteralExpressionMacro {
             return nil
         }
         
-        return (Double(r) / 255, Double(g) / 255, Double(b) / 255, Double(a) / 255)
+        return (Double(r), Double(g), Double(b), Double(a))
     }
     
     static func validateInput(string: String) throws {
-        if getD(hex: string) == nil {
+        if getColorComponents(hex: string) == nil {
             throw UtilsMacroError.invalidHexColor
         }
     }
     
     static func returnValue(input: String) -> ExprSyntax {
-        let (r, g, b, a) = getD(hex: input)!
-        return "Color(.sRGB, red: \(raw: r), green: \(raw: g), blue: \(raw: b), opacity: \(raw: a))"
+        let (r, g, b, a) = getColorComponents(hex: input)!
+        return "Color(.sRGB, red: \(raw: r)/255, green: \(raw: g)/255, blue: \(raw: b)/255, opacity: \(raw: a)/255)"
     }
 }
 #endif

@@ -5,6 +5,34 @@ struct x {
     @decodedFromString(name: "from_ser") let x: Int
     @decodedFromString(defaultValue: 0.55) let y: Double
     @decodedFromString(name: "DefaultAndName", defaultValue: "Default STring") let z: String
+    @decodedFromString let p, q: Int
+    @decodedFromString let r: Double, s: String
+    
+//    @decodedFromString(name: "stup") let v, w: Int
+    
     let a,b,c: String
     let d: Double, e: Int, f: Float
+}
+
+@autoDecodable
+struct x2 {
+    @decodedFromString let a: Int?
+    let b: Double?
+    
+    @decodedFromString let c, d: String?
+    @decodedFromString let e: Double?, f: Int?
+    
+    let g, h: Int?
+    let i: Int?, j: Float?
+    
+    
+    @decodedFromString let k: Optional<Int>
+    let l: Optional<Double>
+    
+    @decodedFromString let m, n: Optional<String>
+    @decodedFromString let o: Optional<Double>, p: Optional<Int>
+    
+    let q, r: Int?
+    let s: Int?, t: Float?
+    
 }

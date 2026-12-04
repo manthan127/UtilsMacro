@@ -1,10 +1,10 @@
-import SwiftSyntax
 #if canImport(UIKit)
+import SwiftSyntax
 import UIKit
 import SwiftUI
 
 /// The implementation behind the `#staticSystemUIImage` macro.
-struct StaticSystemUIImageMacro: StringLiteralExpressionMacro {
+public struct StaticSystemUIImageMacro: StringLiteralExpressionMacro {
     static func validateInput(string: String) throws {
         if UIImage(systemName: string) == nil {
             throw UtilsMacroError.invalidImageName
@@ -17,7 +17,7 @@ struct StaticSystemUIImageMacro: StringLiteralExpressionMacro {
 }
 
 /// The implementation behind the `#staticSystemImage` macro.
-struct StaticSystemImageMacro: StringLiteralExpressionMacro {
+public struct StaticSystemImageMacro: StringLiteralExpressionMacro {
     static func validateInput(string: String) throws {
         if UIImage(systemName: string) == nil {
             throw UtilsMacroError.invalidImageName

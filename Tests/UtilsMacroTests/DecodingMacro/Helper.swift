@@ -1,0 +1,50 @@
+//
+//  File.swift
+//  
+//
+//  Created by Home on 04/12/26.
+//
+
+@testable import UtilsMacroMacros
+
+extension DecodingMacroTests {
+    var tabbing: String { "    " }
+    var closingBracket: String { tabbing + "}" }
+    var newLine: String { "\n" }
+    
+    func decodeLenient()-> String {
+        tabbing + AutoDecodableMacro.decodeLenient().replacing(newLine, with: newLine + tabbing)
+    }
+    
+    func makeDecodeLenientLine(name: String, defaultValue: String? = nil)-> String {
+        if let defaultValue {
+            "self.\(name) = (try? Self.decodeLenient(container: container, forKey: .\(name))) ?? " + defaultValue
+        } else {
+            "self.\(name) = try Self.decodeLenient(container: container, forKey: .\(name))"
+        }
+    }
+    
+    func makeDecodeLine(name: String, type: String, isOptional: Bool = false)-> String {
+        let funcName = isOptional ? "decodeIfPresent" : "decode"
+        return "self.\(name) = try container.\(funcName)(\(type).self, forKey: .\(name))"
+    }
+    
+    private func makeDeclaration(initialLine: String, content: [String], transform: ((String) -> String) = {$0}) -> String {
+        let content = content.flatMap{tabbing + tabbing + transform($0) + newLine}
+        return tabbing + initialLine + newLine + content + closingBracket
+    }
+    
+    func makeCodingKeysEnum(_ cases: [String]) -> String {
+        makeDeclaration(
+            initialLine: "enum CodingKeys: String, CodingKey {",
+            content: cases
+        ) { "case " + $0 }
+    }
+    
+    func makeDecoderInit(_ lines: [String]) -> String {
+        makeDeclaration(
+            initialLine: "init(from decoder: any Decoder) throws {",
+            content: ["let container = try decoder.container(keyedBy: CodingKeys.self)"] + lines
+        )
+    }
+}

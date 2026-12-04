@@ -1,0 +1,217 @@
+import SwiftSyntax
+import SwiftSyntaxBuilder
+import SwiftSyntaxMacros
+import SwiftSyntaxMacrosTestSupport
+import XCTest
+
+// Macro implementations build for the host, so the corresponding module is not available when cross-compiling. Cross-compiled tests may still make use of the macro itself in end-to-end tests.
+#if canImport(UtilsMacroMacros)
+@testable import UtilsMacroMacros
+
+let testMacros: [String: Macro.Type] = [
+    "autoDecodable": AutoDecodableMacro.self,
+    "decodedFromString": DecodedFromStringMacro.self
+]
+
+//    @decodedFromString(???) let e, f, g: String
+//    @decodedFromString(???) let h: Int = 1, i: Int = 2
+//    @decodedFromString(???) let j: Int, k: Int
+final class DecodingMacroTests: XCTestCase {
+    func makeDecodeLenientLineExpansion(_ arr: [(String, String?)]) -> [String] {
+        arr.map { makeDecodeLenientLine(name: $0, defaultValue: $1) }
+    }
+    
+    func makeDecodeLineExpansion(_ arr: [(String, String)]) -> [String] {
+        arr.map { makeDecodeLine(name: $0, type: $1) }
+    }
+        
+    let peerDiagnosticMessage = "peer macro can only be applied to a single variable"
+    //    let d = 5
+    func testMacro() throws {
+        assertMacroExpansion(
+            """
+            @autoDecodable
+            struct x {
+                @decodedFromString(name: "from_ser") let x: Int
+                @decodedFromString(defaultValue: 0.55) let y: Double
+                @decodedFromString(name: "DefaultAndName", defaultValue: "Default STring") let z: String
+                @decodedFromString let p, q: Int
+                @decodedFromString let r: Double, s: String
+            
+                let a,b,c: String
+                let d: Double, e: Int, f: Float
+            }
+            """,
+            expandedSource: """
+            struct x {
+                let x: Int
+                let y: Double
+                let z: String
+                let p, q: Int
+                let r: Double, s: String
+            
+                let a,b,c: String
+                let d: Double, e: Int, f: Float
+            
+            \(makeCodingKeysEnum([
+                "x = \"from_ser\"", "y", "z = \"DefaultAndName\"",
+                "p", "q", "r", "s", "a", "b", "c", "d", "e", "f"
+            ]))
+            
+            \(makeDecoderInit(
+                makeDecodeLenientLineExpansion([
+                    ("x", nil), ("y", "0.55"), ("z", "\"Default STring\""),
+                    ("p", nil), ("q", nil), ("r", nil), ("s", nil)
+                ]) +
+                makeDecodeLineExpansion([
+                    ("a", "String"),
+                    ("b", "String"),
+                    ("c", "String"),
+                    ("d", "Double"),
+                    ("e", "Int"),
+                    ("f", "Float"),
+                ])
+            ))
+            
+            \(decodeLenient())
+            }
+            """,
+            diagnostics: [
+                DiagnosticSpec(message: peerDiagnosticMessage, line: 6, column: 5),
+                DiagnosticSpec(message: peerDiagnosticMessage, line: 7, column: 5)
+            ],
+            macros: testMacros
+        )
+    }
+    // TODO: needs diagnostics in test but not having same problem in executable client
+    func testMultipleVariable() {
+        let varNames = ["p", "q", "r", "s"]
+        assertMacroExpansion(
+            """
+            @autoDecodable
+            struct x2 {
+                @decodedFromString let p, q: Int
+                @decodedFromString let r: Double, s: String
+            }
+            """,
+            expandedSource: """
+            struct x2 {
+                let p, q: Int
+                let r: Double, s: String
+            
+            \(makeCodingKeysEnum(varNames))
+            
+            \(makeDecoderInit(varNames.map{makeDecodeLenientLine(name: $0)}))
+            
+            \(decodeLenient())
+            }
+            """,
+            diagnostics: [
+                DiagnosticSpec(message: peerDiagnosticMessage, line: 3, column: 5),
+                DiagnosticSpec(message: peerDiagnosticMessage, line: 4, column: 5)
+            ],
+            macros: testMacros
+        )
+    }
+    
+    func testParameterWithMultipleVariable() {
+        assertMacroExpansion(
+            """
+            @autoDecodable
+            struct x2 {
+                @decodedFromString(name: "stup") let a, b: Int
+                @decodedFromString() let c: Double, d: String
+            }
+            """,
+            expandedSource: """
+            struct x2 {
+                let a, b: Int
+                let c: Double, d: String
+            }
+            """,
+            diagnostics: [
+                DiagnosticSpec(message: peerDiagnosticMessage, line: 3, column: 5),
+                DiagnosticSpec(message: peerDiagnosticMessage, line: 4, column: 5),
+                DiagnosticSpec(message: DecodingMacroDiagnostic.multipleVariables.message, line: 3, column: 5),
+            ],
+            macros: testMacros
+        )
+    }
+    
+    func testParameterWithoutUsingInnerMacro() {
+        let input = """
+            struct x2 {
+                let a, b: Int
+                let c: Double, d: String
+            }
+            """
+        assertMacroExpansion(
+            "@autoDecodable " + input,
+            expandedSource: input,
+            diagnostics: [
+                DiagnosticSpec(message: DecodingMacroDiagnostic.notUsingMacro.message, line: 1, column: 1, severity: .warning),
+            ],
+            macros: testMacros
+        )
+    }
+    
+    // Int?, Optional<Int>, Int! ...
+    func testOptionals() {
+        assertMacroExpansion(
+            """
+            @autoDecodable
+            struct x2 {
+                @decodedFromString let a: Int?
+                let b: Double?
+            
+                @decodedFromString let c, d: String?
+                @decodedFromString let e: Double?, f: Int?
+            
+                let g, h: Int?
+                let i: Int?, j: Float?
+            }
+            """,
+            expandedSource: """
+            struct x2 {
+                let a: Int?
+                let b: Double?
+            
+                let c, d: String?
+                let e: Double?, f: Int?
+            
+                let g, h: Int?
+                let i: Int?, j: Float?
+            
+            \(makeCodingKeysEnum(["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"]))
+            
+            \(makeDecoderInit([
+                makeDecodeLenientLine(name: "a", defaultValue: "nil"),
+                makeDecodeLine(name: "b", type: "Double", isOptional: true)
+            ] +
+            makeDecodeLenientLineExpansion([ ("c", "nil"), ("d", "nil"), ("e", "nil"), ("f", "nil")]) +
+            [
+                makeDecodeLine(name: "g", type: "Int", isOptional: true),
+                makeDecodeLine(name: "h", type: "Int", isOptional: true),
+                makeDecodeLine(name: "i", type: "Int", isOptional: true),
+                makeDecodeLine(name: "j", type: "Float", isOptional: true),
+            ]))
+            
+            \(decodeLenient())
+            }
+            """,
+            diagnostics: [
+                DiagnosticSpec(message: peerDiagnosticMessage, line: 6, column: 5),
+                DiagnosticSpec(message: peerDiagnosticMessage, line: 7, column: 5),
+            ],
+            macros: testMacros
+        )
+    }
+}
+
+#else
+final class DecodingMacroTests: XCTestCase {
+    func testMacro() throws {
+        throw XCTSkip("unable to run tests")
+    }
+}
+#endif

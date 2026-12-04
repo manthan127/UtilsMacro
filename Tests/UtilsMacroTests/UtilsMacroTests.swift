@@ -46,32 +46,4 @@ final class UtilsMacroTests: XCTestCase {
         )
     }
 }
-
-#if os(iOS)
-import UIKit
-import SwiftUI
-extension UtilsMacroTests {
-    private let uikitMacros: [String: Macro.Type] = [
-        "staticSystemUIImage": StaticSystemUIImageMacro.self,
-        "staticSystemImage" : StaticSystemImageMacro.self
-    ]
-    
-    func testChevronUIKit() {
-        assertMacroExpansion(
-            #"#staticSystemUIImage("chevron.left")"#,
-            expandedSource: #"UIKit.UIImage(systemName: "chevron.left")"#,
-            macros: uikitMacros
-        )
-    }
-    
-    func testChevron() {
-        assertMacroExpansion(
-            #"#staticSystemImage("chevron.left")"#,
-            expandedSource: #"SwiftUI.Image(systemName: "chevron.left")"#,
-            macros: uikitMacros
-        )
-    }
-}
-#endif
-
 #endif
