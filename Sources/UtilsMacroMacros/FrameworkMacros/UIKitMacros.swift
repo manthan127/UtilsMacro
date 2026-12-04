@@ -12,7 +12,7 @@ public struct StaticSystemUIImageMacro: StringLiteralExpressionMacro {
     }
     
     static func returnValue(input: ExprSyntax) -> ExprSyntax {
-        "UIKit.UIImage(systemName: \(input.quated))"
+        "UIKit.UIImage(systemName: \(input.quoted))"
     }
 }
 
@@ -25,7 +25,7 @@ public struct StaticSystemImageMacro: StringLiteralExpressionMacro {
     }
     
     static func returnValue(input: ExprSyntax) -> ExprSyntax {
-        "SwiftUI.Image(systemName: \(input.quated))"
+        "SwiftUI.Image(systemName: \(input.quoted))"
     }
 }
 #endif

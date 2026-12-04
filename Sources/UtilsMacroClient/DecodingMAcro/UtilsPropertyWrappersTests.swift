@@ -1,38 +1,38 @@
-//import XCTest
 import UtilsMacro
 
 var fail = 0
 
 fileprivate func XCTAssertEqual<T>(
     _ expression1: @autoclosure () throws -> T,
-    _ expression2: @autoclosure () throws -> T
+    _ expression2: @autoclosure () throws -> T,
     //    _ message: @autoclosure () -> String = "",
-    //    file: StaticString = #filePath,
-    //    line: UInt = #line
+    file: StaticString = #filePath,
+    line: UInt = #line
 ) where T : Equatable {
+    let location = "[\(file):\(line)]"
     do {
         let a = try expression1()
         let b = try expression2()
         if a != b {
             fail += 1
-            print("\(fail). not equal")
+            print("\(location). \(a) != \(b)")
         }
     } catch {
         fail += 1
-        print("\(fail). thrown error \(error)")
+        print("\(location). thrown error \(error)")
     }
 }
 
 fileprivate func XCTAssertThrowsError<T>(
-    _ expression: @autoclosure () throws -> T
+    _ expression: @autoclosure () throws -> T,
     //    _ message: @autoclosure () -> String = "",
-    //    file: StaticString = #filePath, line: UInt = #line,
+    file: StaticString = #filePath, line: UInt = #line
     //    _ errorHandler: (_ error: any Error) -> Void = { _ in }
 ) {
     do {
         _ = try expression()
         fail += 1
-        print("\(fail). errors were not thrown and that's problem")
+        print("[\(file):\(line)]. errors were not thrown and that's problem")
     } catch {
         return
     }

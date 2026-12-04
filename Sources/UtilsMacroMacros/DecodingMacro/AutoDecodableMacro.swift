@@ -13,10 +13,13 @@ public struct AutoDecodableMacro: MemberMacro {
         conformingTo protocols: [TypeSyntax],
         in context: some MacroExpansionContext
     ) throws -> [DeclSyntax] {
-        var (foundInnerMacro, paramsWithMultipleVriables) = (false, false)
+        var (foundInnerMacro, paramsWithMultipleVariables) = (false, false)
         let properties = declaration.memberBlock.members
             .flatMap {
-                getParamDetails($0.decl, context: context, foundInnerMacro: &foundInnerMacro, paramsWithMultipleVriables: &paramsWithMultipleVriables)
+                getParamDetails(
+                    $0.decl, context: context,
+                    foundInnerMacro: &foundInnerMacro, paramsWithMultipleVriables: &paramsWithMultipleVariables
+                )
             }
         
         if !foundInnerMacro {
@@ -24,7 +27,7 @@ public struct AutoDecodableMacro: MemberMacro {
             return []
         }
         
-        if paramsWithMultipleVriables {
+        if paramsWithMultipleVariables {
             return []
         }
         
@@ -45,14 +48,6 @@ public struct AutoDecodableMacro: MemberMacro {
 }
 
 extension AutoDecodableMacro {
-    /// Collects the decodable properties declared inside the annotated type.
-    ///
-    /// Looks for `@decodedFromString(...)` on each property to pick up its `name:` and
-    /// `defaultValue:` arguments; unannotated properties are returned as-is.
-    ///
-    /// - Parameter decl: A member declaration to inspect.
-    /// - Returns: One ``DecodableProperty`` per stored property, or `nil` if `decl` is not a
-    ///   variable declaration.
     static func getParamDetails(
         _ decl: DeclSyntax?,
         context: some MacroExpansionContext, 

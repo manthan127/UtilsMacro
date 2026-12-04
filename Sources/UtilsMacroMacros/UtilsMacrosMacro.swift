@@ -14,7 +14,7 @@ struct StaticURLMacro: StringLiteralExpressionMacro {
     }
     
     static func returnValue(input: String) -> ExprSyntax {
-        "Foundation.URL(string: \(input.quated))!"
+        "Foundation.URL(string: \(input.quoted))!"
     }
 }
 
