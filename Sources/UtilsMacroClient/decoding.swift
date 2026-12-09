@@ -1,7 +1,7 @@
 import UtilsMacro
 
 @autoDecodable
-struct x {
+struct x: Decodable {
     @decodedFromString(name: "from_ser") let x: Int
     @decodedFromString(defaultValue: 0.55) let y: Double
     @decodedFromString(name: "DefaultAndName", defaultValue: "Default STring") let z: String
@@ -15,7 +15,7 @@ struct x {
 }
 
 @autoDecodable
-struct x2 {
+struct x2: Decodable {
     @decodedFromString let a: Int?
     let b: Double?
     
@@ -34,5 +34,15 @@ struct x2 {
     
     let q, r: Int?
     let s: Int?, t: Float?
+}
+
+@autoDecodable
+struct FailingCases: Decodable {
+    let a: Int = 5
+    var b: Int = 5
+    @decodedFromString let c: Int = 5
+    @decodedFromString var d: Int
     
+    let x: Double = 2, y: String = "", z: Int = 0
+    let p: Double = 2, q: String, r: Int = 0
 }

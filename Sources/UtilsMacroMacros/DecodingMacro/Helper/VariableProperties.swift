@@ -15,7 +15,6 @@ struct VariableProperties {
     let defaultValue: String?
     let macroAttached: Bool
     
-    
     var makeCase: String {
         if let rawVal {
             "case " + name + " = \"\(rawVal)\""
@@ -25,31 +24,31 @@ struct VariableProperties {
     }
     
     var makeDecodingLine: String {
-        if macroAttached {
-            let trailingPart: String , tryStr: String
-            
-            if isOptional {
-                tryStr = "(try?"
-                if let defaultValue {
-                    trailingPart = ") ?? \(defaultValue)"
-                } else {
-                    trailingPart = ") ?? nil"
-                }
-            } else {
-                if let defaultValue {
-                    tryStr = "(try?"
-                    trailingPart = ") ?? \(defaultValue)"
-                } else {
-                    tryStr = "try"
-                    trailingPart = ""
-                }
-            }
-            
-            return "self.\(name) = \(tryStr) Self.decodeLenient(container: container, forKey: .\(name))" + trailingPart
+        if !macroAttached {
+            let funcName = isOptional ? "decodeIfPresent" : "decode"
+            return "self.\(name) = try container.\(funcName)(\(dataType).self, forKey: .\(name))"
         }
         
-        let funcName = isOptional ? "decodeIfPresent" : "decode"
-        return "self.\(name) = try container.\(funcName)(\(dataType).self, forKey: .\(name))"
+        let trailingPart: String, tryStr: String
+        
+        if isOptional {
+            tryStr = "(try?"
+            if let defaultValue {
+                trailingPart = ") ?? \(defaultValue)"
+            } else {
+                trailingPart = ") ?? nil"
+            }
+        } else {
+            if let defaultValue {
+                tryStr = "(try?"
+                trailingPart = ") ?? \(defaultValue)"
+            } else {
+                tryStr = "try"
+                trailingPart = ""
+            }
+        }
+        
+        return "self.\(name) = \(tryStr) Self.decodeLenient(container: container, forKey: .\(name))" + trailingPart
     }
 }
 

@@ -30,6 +30,12 @@ let package = Package(
             dependencies: [
                 .product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
                 .product(name: "SwiftCompilerPlugin", package: "swift-syntax")
+            ],
+            swiftSettings: [
+                .unsafeFlags([
+                    "-Xfrontend", "-warn-long-function-bodies=50",
+                    "-Xfrontend", "-warn-long-expression-type-checking=50"
+                ], .when(configuration: .debug))
             ]
         ),
 

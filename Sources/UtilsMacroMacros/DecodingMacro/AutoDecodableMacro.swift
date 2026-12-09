@@ -5,6 +5,11 @@ import SwiftSyntaxMacros
 
 import SwiftDiagnostics
 
+struct Flags {
+    var foundInnerMacro = false
+    var paramsWithMultipleVariables = false
+}
+
 // add option to enable or disable CodingKeys
 public struct AutoDecodableMacro: MemberMacro {
     public static func expansion(
@@ -13,21 +18,21 @@ public struct AutoDecodableMacro: MemberMacro {
         conformingTo protocols: [TypeSyntax],
         in context: some MacroExpansionContext
     ) throws -> [DeclSyntax] {
-        var (foundInnerMacro, paramsWithMultipleVariables) = (false, false)
+        var flags = Flags()
         let properties = declaration.memberBlock.members
             .flatMap {
                 getParamDetails(
                     $0.decl, context: context,
-                    foundInnerMacro: &foundInnerMacro, paramsWithMultipleVriables: &paramsWithMultipleVariables
+                    flags: &flags
                 )
             }
         
-        if !foundInnerMacro {
-            context.diagnose(node: Syntax(node),message: .notUsingMacro)
+        if !flags.foundInnerMacro {
+            context.diagnose(node: node, message: .notUsingMacro)
             return []
         }
         
-        if paramsWithMultipleVariables {
+        if flags.paramsWithMultipleVariables {
             return []
         }
         
@@ -42,8 +47,9 @@ public struct AutoDecodableMacro: MemberMacro {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
                 \(raw: properties.joinedMap(\.makeDecodingLine))
             }
-            """
-        ] + ["\(raw: decodeLenient())"]
+            """, 
+            "\(raw: decodeLenient())"
+        ]
     }
 }
 
@@ -51,12 +57,11 @@ extension AutoDecodableMacro {
     static func getParamDetails(
         _ decl: DeclSyntax?,
         context: some MacroExpansionContext, 
-        foundInnerMacro: inout Bool,
-        paramsWithMultipleVriables: inout Bool
+        flags: inout Flags
     ) -> [VariableProperties] {
         guard let varDecl = decl?.as(VariableDeclSyntax.self) else { return [] }
         
-        let varDetails = getVariableNamesAndType(varDecl)
+        let varDetails = getVariableNamesAndType(varDecl, context: context)
         if varDetails.isEmpty {return []}
         
         guard let attribute = findInnerMacro(varDecl) else {
@@ -65,7 +70,7 @@ extension AutoDecodableMacro {
             }
         }
         
-        foundInnerMacro = true
+        flags.foundInnerMacro = true
         let (name, defaultValue) = getMacroInputs(attribute: attribute)
         
         if varDetails.count == 1 {
@@ -85,7 +90,7 @@ extension AutoDecodableMacro {
         // there is value in parameter
         // macro is not supporting parameter with multiple variables at once right now
         context.diagnose(node: Syntax(attribute), message: .multipleVariables)
-        paramsWithMultipleVriables = true
+        flags.paramsWithMultipleVariables = true
         return []
     }
     
@@ -118,17 +123,23 @@ extension AutoDecodableMacro {
         return (name, defaultValue)
     }
     
-    /// Expands a declaration like `let a, b: Int` into the individual stored properties it declares.
-    ///
-    /// - Parameter varDecl: The variable declaration to read.
-    /// - Returns: Each declared name paired with its written type.
-    static func getVariableNamesAndType(_ varDecl: VariableDeclSyntax) -> [(variableName: String, dataType: String, isOptional: Bool)] {
+    static func getVariableNamesAndType(
+        _ varDecl: VariableDeclSyntax,
+        context: some MacroExpansionContext
+    ) -> [(variableName: String, dataType: String, isOptional: Bool)] {
+        let bindingSpecifier = varDecl.bindingSpecifier
+        let isImmutable = bindingSpecifier.text == "let"
+        
         let bindings = varDecl.bindings
         var variables: [(String, String, Bool)] = []
         var variableNames: [String] = []
         
         for binding in bindings {
             variableNames.append(binding.pattern.trimmedDescription)
+            if isImmutable, let _ = binding.initializer {
+                variableNames.removeLast()
+                context.diagnose(node: binding.pattern, message: .immutablePropertyWithInitialValue(bindingSpecifier))
+            }
             
             if let type = binding.typeAnnotation?.type {
                 variables += variableNames.map {

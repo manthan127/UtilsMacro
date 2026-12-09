@@ -6,6 +6,7 @@
 //
 
 @testable import UtilsMacroMacros
+import SwiftSyntaxMacrosGenericTestSupport
 
 extension DecodingMacroTests {
     var tabbing: String { "    " }
@@ -45,6 +46,18 @@ extension DecodingMacroTests {
         makeDeclaration(
             initialLine: "init(from decoder: any Decoder) throws {",
             content: ["let container = try decoder.container(keyedBy: CodingKeys.self)"] + lines
+        )
+    }
+}
+
+
+extension DiagnosticSpec {
+    init(_ decodingMacroDiagnostic: DecodingMacroDiagnostic, line: Int, column: Int) {
+        self.init(
+            message: decodingMacroDiagnostic.message,
+            line: line, column: column,
+            severity: decodingMacroDiagnostic.severity,
+            fixIts: decodingMacroDiagnostic.fixes.map{FixItSpec(message: $0.message.message)}
         )
     }
 }

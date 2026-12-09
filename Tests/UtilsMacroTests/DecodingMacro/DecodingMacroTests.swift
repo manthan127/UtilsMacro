@@ -132,7 +132,7 @@ final class DecodingMacroTests: XCTestCase {
             diagnostics: [
                 DiagnosticSpec(message: peerDiagnosticMessage, line: 3, column: 5),
                 DiagnosticSpec(message: peerDiagnosticMessage, line: 4, column: 5),
-                DiagnosticSpec(message: DecodingMacroDiagnostic.multipleVariables.message, line: 3, column: 5),
+                DiagnosticSpec(.multipleVariables, line: 3, column: 5),
             ],
             macros: testMacros
         )
@@ -202,6 +202,43 @@ final class DecodingMacroTests: XCTestCase {
             diagnostics: [
                 DiagnosticSpec(message: peerDiagnosticMessage, line: 6, column: 5),
                 DiagnosticSpec(message: peerDiagnosticMessage, line: 7, column: 5),
+            ],
+            macros: testMacros
+        )
+    }
+    
+    func testDeclareWithInitialValue() {
+        assertMacroExpansion(
+            """
+            @autoDecodable
+            struct FailingCases: Decodable {
+                let a: Int = 5
+                @decodedFromString let b: Int = 10
+            
+                let x: Double = 2, y: String = "", z: Int = 0
+                let p: Double = 2, q: String, r: Int = 0
+            }
+            """,
+            expandedSource: """
+            struct FailingCases: Decodable {
+                let a: Int = 5
+                let b: Int = 10
+            
+                let x: Double = 2, y: String = "", z: Int = 0
+                let p: Double = 2, q: String, r: Int = 0
+            }
+            """,
+            diagnostics: [
+                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "a")), line: 3, column: 9),
+                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "b")), line: 4, column: 28),
+                
+                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "x")), line: 6, column: 9),
+                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "y")), line: 6, column: 24),
+                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "z")), line: 6, column: 40),
+                
+                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "p")), line: 7, column: 9),
+                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "r")), line: 7, column: 35),
+                DiagnosticSpec(.notUsingMacro, line: 1, column: 1),
             ],
             macros: testMacros
         )
