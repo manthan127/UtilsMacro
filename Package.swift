@@ -43,7 +43,16 @@ let package = Package(
         .target(name: "UtilsMacro", dependencies: ["UtilsMacroMacros"]),
 
         // A client of the library, which is able to use the macro in its own code.
-        .executableTarget(name: "UtilsMacroClient", dependencies: ["UtilsMacro"]),
+        .executableTarget(
+            name: "UtilsMacroClient",
+            dependencies: ["UtilsMacro"],
+            swiftSettings: [
+                .unsafeFlags([
+                    "-Xfrontend", "-warn-long-function-bodies=20",
+                    "-Xfrontend", "-warn-long-expression-type-checking=20"
+                ], .when(configuration: .debug))
+            ]
+        ),
 
         // A test target used to develop the macro implementation.
         .testTarget(

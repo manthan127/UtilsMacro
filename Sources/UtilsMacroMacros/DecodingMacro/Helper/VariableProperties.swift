@@ -4,17 +4,20 @@
 /// generated `CodingKeys` enum and `init(from:)` body through ``makeCase`` and
 /// ``makeDecodingLine``.
 struct VariableProperties {
+    //MARK: - normal swift details
     /// The property name as written in the source.
     let name: String
-    /// The property's written type, e.g. `Int` or `String`.
     let dataType: String
     let isOptional: Bool
     
-    /// The JSON key to decode from, when it differs from ``name``.
+    // MARK: - macro related
+    /// The JSON key to decode from, when it differs from `name`.
     let rawVal: String?
     let defaultValue: String?
     let macroAttached: Bool
-    
+}
+
+extension VariableProperties {
     var makeCase: String {
         if let rawVal {
             "case " + name + " = \"\(rawVal)\""

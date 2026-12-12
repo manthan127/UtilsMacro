@@ -13,9 +13,6 @@ let testMacros: [String: Macro.Type] = [
     "decodedFromString": DecodedFromStringMacro.self
 ]
 
-//    @decodedFromString(???) let e, f, g: String
-//    @decodedFromString(???) let h: Int = 1, i: Int = 2
-//    @decodedFromString(???) let j: Int, k: Int
 final class DecodingMacroTests: XCTestCase {
     func makeDecodeLenientLineExpansion(_ arr: [(String, String?)]) -> [String] {
         arr.map { makeDecodeLenientLine(name: $0, defaultValue: $1) }
@@ -24,8 +21,11 @@ final class DecodingMacroTests: XCTestCase {
     func makeDecodeLineExpansion(_ arr: [(String, String)]) -> [String] {
         arr.map { makeDecodeLine(name: $0, type: $1) }
     }
-        
-    let peerDiagnosticMessage = "peer macro can only be applied to a single variable"
+    
+    func peerDiagnosticSpec(line: Int, column: Int) -> DiagnosticSpec {
+        DiagnosticSpec(message: "peer macro can only be applied to a single variable", line: line, column: column)
+    }
+    
     //    let d = 5
     func testMacro() throws {
         assertMacroExpansion(
@@ -53,10 +53,10 @@ final class DecodingMacroTests: XCTestCase {
                 let a,b,c: String
                 let d: Double, e: Int, f: Float
             
-            \(makeCodingKeysEnum([
+            \(makeCodingKeysEnum(
                 "x = \"from_ser\"", "y", "z = \"DefaultAndName\"",
                 "p", "q", "r", "s", "a", "b", "c", "d", "e", "f"
-            ]))
+            ))
             
             \(makeDecoderInit(
                 makeDecodeLenientLineExpansion([
@@ -77,8 +77,8 @@ final class DecodingMacroTests: XCTestCase {
             }
             """,
             diagnostics: [
-                DiagnosticSpec(message: peerDiagnosticMessage, line: 6, column: 5),
-                DiagnosticSpec(message: peerDiagnosticMessage, line: 7, column: 5)
+                peerDiagnosticSpec(line: 6, column: 5),
+                peerDiagnosticSpec(line: 7, column: 5)
             ],
             macros: testMacros
         )
@@ -107,32 +107,42 @@ final class DecodingMacroTests: XCTestCase {
             }
             """,
             diagnostics: [
-                DiagnosticSpec(message: peerDiagnosticMessage, line: 3, column: 5),
-                DiagnosticSpec(message: peerDiagnosticMessage, line: 4, column: 5)
+                peerDiagnosticSpec(line: 3, column: 5),
+                peerDiagnosticSpec(line: 4, column: 5)
             ],
             macros: testMacros
         )
     }
     
-    func testParameterWithMultipleVariable() {
-        assertMacroExpansion(
+    func testParameterWithMultipleVariable() throws {
+        try assertMacroExpansion(
             """
             @autoDecodable
             struct x2 {
                 @decodedFromString(name: "stup") let a, b: Int
                 @decodedFromString() let c: Double, d: String
+                @decodedFromString(name: "stup5") var e: Double, f: Int = 5
             }
             """,
             expandedSource: """
             struct x2 {
                 let a, b: Int
                 let c: Double, d: String
+                var e: Double, f: Int = 5
             }
             """,
             diagnostics: [
-                DiagnosticSpec(message: peerDiagnosticMessage, line: 3, column: 5),
-                DiagnosticSpec(message: peerDiagnosticMessage, line: 4, column: 5),
-                DiagnosticSpec(.multipleVariables, line: 3, column: 5),
+                peerDiagnosticSpec(line: 3, column: 5),
+                peerDiagnosticSpec(line: 4, column: 5),
+                peerDiagnosticSpec(line: 5, column: 5),
+                DiagnosticSpec(
+                    .multipleVariables(VariableDeclSyntax("@decodedFromString(name: \"stup\") let a, b: Int")),
+                    line: 3, column: 5
+                ),
+                DiagnosticSpec(
+                    .multipleVariables(VariableDeclSyntax("@decodedFromString(name: \"stup5\") var e: Double, f: Int = 5")),
+                    line: 5, column: 5
+                ),
             ],
             macros: testMacros
         )
@@ -182,7 +192,7 @@ final class DecodingMacroTests: XCTestCase {
                 let g, h: Int?
                 let i: Int?, j: Float?
             
-            \(makeCodingKeysEnum(["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"]))
+            \(makeCodingKeysEnum("a", "b", "c", "d", "e", "f", "g", "h", "i", "j"))
             
             \(makeDecoderInit([
                 makeDecodeLenientLine(name: "a", defaultValue: "nil"),
@@ -200,8 +210,8 @@ final class DecodingMacroTests: XCTestCase {
             }
             """,
             diagnostics: [
-                DiagnosticSpec(message: peerDiagnosticMessage, line: 6, column: 5),
-                DiagnosticSpec(message: peerDiagnosticMessage, line: 7, column: 5),
+                peerDiagnosticSpec(line: 6, column: 5),
+                peerDiagnosticSpec(line: 7, column: 5),
             ],
             macros: testMacros
         )
@@ -238,7 +248,6 @@ final class DecodingMacroTests: XCTestCase {
                 
                 DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "p")), line: 7, column: 9),
                 DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "r")), line: 7, column: 35),
-                DiagnosticSpec(.notUsingMacro, line: 1, column: 1),
             ],
             macros: testMacros
         )

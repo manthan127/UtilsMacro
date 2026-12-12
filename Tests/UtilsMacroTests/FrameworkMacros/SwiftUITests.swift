@@ -33,7 +33,7 @@ final class SwiftUIMacroTests: XCTestCase {
             input,
             expandedSource: input,
             diagnostics: [
-                DiagnosticSpec(message: UtilsMacroError.invalidHexColor.description, line: 1, column: 1)
+                DiagnosticSpec(message: UtilsMacroError.invalidHexColor.message, line: 1, column: 1)
             ],
             macros: macros
         )

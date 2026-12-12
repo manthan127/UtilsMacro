@@ -8,8 +8,6 @@ struct x: Decodable {
     @decodedFromString let p, q: Int
     @decodedFromString let r: Double, s: String
     
-//    @decodedFromString(name: "stup") let v, w: Int
-    
     let a,b,c: String
     let d: Double, e: Int, f: Float
 }
@@ -39,10 +37,17 @@ struct x2: Decodable {
 @autoDecodable
 struct FailingCases: Decodable {
     let a: Int = 5
-    var b: Int = 5
+    let b: Int = 5
     @decodedFromString let c: Int = 5
-    @decodedFromString var d: Int
+    @MainActor @decodedFromString var d: Int
     
     let x: Double = 2, y: String = "", z: Int = 0
     let p: Double = 2, q: String, r: Int = 0
 }
+
+//@autoDecodable
+//struct x3 {
+//    @decodedFromString(name: "stup") let a, b: Int
+//    @decodedFromString() let c: Double, d: String
+//    @decodedFromString(name: "stup5") var e: Double, f: Int = 5
+//}

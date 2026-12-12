@@ -41,12 +41,18 @@ extension DecodingMacroTests {
             content: cases
         ) { "case " + $0 }
     }
+    func makeCodingKeysEnum(_ cases: String...) -> String {
+        makeCodingKeysEnum(cases)
+    }
     
     func makeDecoderInit(_ lines: [String]) -> String {
         makeDeclaration(
             initialLine: "init(from decoder: any Decoder) throws {",
             content: ["let container = try decoder.container(keyedBy: CodingKeys.self)"] + lines
         )
+    }
+    func makeDecoderInit(_ lines: String...) -> String {
+        makeDecoderInit(lines)
     }
 }
 

@@ -28,7 +28,7 @@ final class UtilsMacroTests: XCTestCase {
             input,
             expandedSource: input,
             diagnostics: [
-                DiagnosticSpec(message: UtilsMacroError.invalidURL.description, line: 1, column: 1)
+                DiagnosticSpec(message: UtilsMacroError.invalidURL.message, line: 1, column: 1)
             ],
             macros: macros
         )
@@ -40,7 +40,7 @@ final class UtilsMacroTests: XCTestCase {
             input,
             expandedSource: input,
             diagnostics: [
-                DiagnosticSpec(message: UtilsMacroError.notAStringLiteral.description, line: 1, column: 1)
+                DiagnosticSpec(message: UtilsMacroError.notAStringLiteral.message, line: 1, column: 1)
             ],
             macros: macros
         )

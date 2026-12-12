@@ -1,16 +1,16 @@
 import Foundation
+import SwiftDiagnostics
 
-/// Errors reported by this package's macros.
-///
-/// The raw value is surfaced verbatim as the compile-time diagnostic, and `description` mirrors it
-enum UtilsMacroError: Error, CustomStringConvertible {
+let diagnosticDomain = "UtilsMacro"
+
+enum UtilsMacroError: String, Error, DiagnosticMessage {
     /// The macro's first argument was missing or was not a plain string literal.
     case notAStringLiteral
     case invalidURL
     case invalidImageName
     case invalidHexColor
     
-    public var description: String {
+    public var message: String {
         switch self {
         case .notAStringLiteral:
             "Argument is not a string literal"
@@ -22,4 +22,10 @@ enum UtilsMacroError: Error, CustomStringConvertible {
             "Argument is not a valid hex color"
         }
     }
+    
+    var diagnosticID: MessageID {
+        MessageID(domain: diagnosticDomain, id: rawValue)
+    }
+    
+    var severity: DiagnosticSeverity { .error }
 }

@@ -96,6 +96,10 @@ public macro decodedFromString(name: String? = nil, defaultValue: Any? = nil) = 
 ///
 /// This lets the example decode values such as `{"user_id": "123", "retries": "3", "name": "Sam"}`
 /// without a hand-written initializer.
+///
+/// might need need to write your own inits or use macro for creating inits
+/// might need to use `init macro`](https://github.com/gohanlon/swift-memberwise-init-macro) or similar macro to create init of your struct/class
+///
 @attached(member, names: named(CodingKeys), named(init), named(decodeLenient))
 public macro autoDecodable() = #externalMacro(
     module: "UtilsMacroMacros",
