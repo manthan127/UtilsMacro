@@ -22,8 +22,9 @@ struct StaticHexColorMacro: StringLiteralExpressionMacro {
         return hex
     }
     static func getColorComponents(hex: String) -> Double4? {
+        let hex = removePreFix(hex: hex)
         var int: UInt64 = 0
-        Scanner(string: removePreFix(hex: hex)).scanHexInt64(&int)
+        Scanner(string: hex).scanHexInt64(&int)
         
         switch hex.count {
         case 6:
