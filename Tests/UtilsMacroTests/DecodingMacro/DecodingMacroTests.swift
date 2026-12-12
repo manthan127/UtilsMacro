@@ -72,10 +72,8 @@ final class DecodingMacroTests: XCTestCase {
                     ("f", "Float"),
                 ])
             ))
-            
-            \(decodeLenient())
-            }
-            """,
+            """ + 
+            decodeLenient(),
             diagnostics: [
                 peerDiagnosticSpec(line: 6, column: 5),
                 peerDiagnosticSpec(line: 7, column: 5)
@@ -102,10 +100,8 @@ final class DecodingMacroTests: XCTestCase {
             \(makeCodingKeysEnum(varNames))
             
             \(makeDecoderInit(varNames.map{makeDecodeLenientLine(name: $0)}))
-            
-            \(decodeLenient())
-            }
-            """,
+            """ + 
+            decodeLenient(),
             diagnostics: [
                 peerDiagnosticSpec(line: 3, column: 5),
                 peerDiagnosticSpec(line: 4, column: 5)
@@ -205,10 +201,8 @@ final class DecodingMacroTests: XCTestCase {
                 makeDecodeLine(name: "i", type: "Int", isOptional: true),
                 makeDecodeLine(name: "j", type: "Float", isOptional: true),
             ]))
-            
-            \(decodeLenient())
-            }
-            """,
+            """ +
+            decodeLenient(),
             diagnostics: [
                 peerDiagnosticSpec(line: 6, column: 5),
                 peerDiagnosticSpec(line: 7, column: 5),

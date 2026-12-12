@@ -1,12 +1,13 @@
-//
-//  File.swift
-//  
-//
-//  Created by Home on 04/12/26.
-//
-
 @testable import UtilsMacroMacros
 import SwiftSyntaxMacrosGenericTestSupport
+
+infix operator *
+extension String {
+    static func *(_ lhs: Int, _ rhs: String) -> String {
+        Array(repeating: rhs, count: lhs).joined()
+    }
+}
+
 
 extension DecodingMacroTests {
     var tabbing: String { "    " }
@@ -14,7 +15,9 @@ extension DecodingMacroTests {
     var newLine: String { "\n" }
     
     func decodeLenient()-> String {
+        (2*newLine) +
         tabbing + AutoDecodableMacro.decodeLenient().replacing(newLine, with: newLine + tabbing)
+        + newLine + "}"
     }
     
     func makeDecodeLenientLine(name: String, defaultValue: String? = nil)-> String {
@@ -31,7 +34,7 @@ extension DecodingMacroTests {
     }
     
     private func makeDeclaration(initialLine: String, content: [String], transform: ((String) -> String) = {$0}) -> String {
-        let content = content.flatMap{tabbing + tabbing + transform($0) + newLine}
+        let content = content.flatMap{(2*tabbing) + transform($0) + newLine}
         return tabbing + initialLine + newLine + content + closingBracket
     }
     

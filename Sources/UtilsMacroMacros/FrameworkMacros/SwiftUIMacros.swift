@@ -2,28 +2,37 @@
 import SwiftSyntax
 import SwiftUI
 
+struct Double4 {
+    let r,g,b,a: Double
+    init(_ r: UInt64, _ g: UInt64, _ b: UInt64, _ a: UInt64) {
+        self.r = Double(r)
+        self.g = Double(g)
+        self.b = Double(b)
+        self.a = Double(a)
+    }
+}
+
 /// The implementation behind the `#staticHexColor` macro.
-public struct StaticHexColorMacro: StringLiteralExpressionMacro {
-    static func getColorComponents(hex: String) -> (Double, Double, Double, Double)? {
-        var hex = hex
-        if hex.hasPrefix("#") {
-            hex = String(hex.dropFirst())
+struct StaticHexColorMacro: StringLiteralExpressionMacro {
+    static func removePreFix(hex: String) -> String {
+        if hex.hasPrefix("#")  {
+            return String(hex.dropFirst())
         }
         
+        return hex
+    }
+    static func getColorComponents(hex: String) -> Double4? {
         var int: UInt64 = 0
-        Scanner(string: hex).scanHexInt64(&int)
+        Scanner(string: removePreFix(hex: hex)).scanHexInt64(&int)
         
-        let r, g, b, a: UInt64
         switch hex.count {
         case 6:
-            (r, g, b, a) = (int >> 16, int >> 8 & 0xFF, int & 0xFF, 255)
+            return Double4(int >> 16, int >> 8 & 0xFF, int & 0xFF, 255)
         case 8:
-            (r, g, b, a) = (int >> 24 & 0xFF, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
+            return Double4(int >> 24 & 0xFF, int >> 16 & 0xFF, int >> 8 & 0xFF, int & 0xFF)
         default:
             return nil
         }
-        
-        return (Double(r), Double(g), Double(b), Double(a))
     }
     
     static func validateInput(string: String) throws {
@@ -33,8 +42,8 @@ public struct StaticHexColorMacro: StringLiteralExpressionMacro {
     }
     
     static func returnValue(input: String) -> ExprSyntax {
-        let (r, g, b, a) = getColorComponents(hex: input)!
-        return "Color(.sRGB, red: \(raw: r)/255, green: \(raw: g)/255, blue: \(raw: b)/255, opacity: \(raw: a)/255)"
+        let c = getColorComponents(hex: input)!
+        return "Color(.sRGB, red: \(raw: c.r)/255, green: \(raw: c.g)/255, blue: \(raw: c.b)/255, opacity: \(raw: c.a)/255)"
     }
 }
 #endif

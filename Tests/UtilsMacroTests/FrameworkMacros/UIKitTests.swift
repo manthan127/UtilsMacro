@@ -27,7 +27,7 @@ final class UIKitMacroTests: XCTestCase {
             input,
             expandedSource: input,
             diagnostics: [
-                DiagnosticSpec(message: UtilsMacroError.invalidImageName.description, line: 1, column: 1)
+                DiagnosticSpec(message: UtilsMacroError.invalidImageName.message, line: 1, column: 1)
             ],
             macros: macros
         )
@@ -47,7 +47,7 @@ final class UIKitMacroTests: XCTestCase {
             input,
             expandedSource: input,
             diagnostics: [
-                DiagnosticSpec(message: UtilsMacroError.invalidImageName.description, line: 1, column: 1)
+                DiagnosticSpec(message: UtilsMacroError.invalidImageName.message, line: 1, column: 1)
             ],
             macros: macros
         )

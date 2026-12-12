@@ -33,8 +33,8 @@ let package = Package(
             ],
             swiftSettings: [
                 .unsafeFlags([
-                    "-Xfrontend", "-warn-long-function-bodies=50",
-                    "-Xfrontend", "-warn-long-expression-type-checking=50"
+                    "-Xfrontend", "-warn-long-function-bodies=25",
+                    "-Xfrontend", "-warn-long-expression-type-checking=25"
                 ], .when(configuration: .debug))
             ]
         ),
