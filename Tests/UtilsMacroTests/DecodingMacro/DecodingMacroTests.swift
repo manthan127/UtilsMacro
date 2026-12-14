@@ -217,31 +217,62 @@ final class DecodingMacroTests: XCTestCase {
             @autoDecodable
             struct FailingCases: Decodable {
                 let a: Int = 5
-                @decodedFromString let b: Int = 10
+                var b: Int = 10
+                @decodedFromString let c: Int = 5
+                @decodedFromString var d: Int
             
-                let x: Double = 2, y: String = "", z: Int = 0
-                let p: Double = 2, q: String, r: Int = 0
+                let x: Double = 2, y: String = "", z: Int
+                @decodedFromString let p: Double = 2, q: String, r: Int = 0
+                
+                @decodedFromString var s = "Str"
+                @decodedFromString let t = 6.28
+                
+                var u = "Str2", v = [1,2,3,4]
+                let w = "3"
             }
             """,
             expandedSource: """
             struct FailingCases: Decodable {
                 let a: Int = 5
-                let b: Int = 10
+                var b: Int = 10
+                let c: Int = 5
+                var d: Int
             
-                let x: Double = 2, y: String = "", z: Int = 0
+                let x: Double = 2, y: String = "", z: Int
                 let p: Double = 2, q: String, r: Int = 0
-            }
-            """,
+                
+                var s = "Str"
+                let t = 6.28
+                
+                var u = "Str2", v = [1,2,3,4]
+                let w = "3"
+            
+            \(makeCodingKeysEnum("b", "d", "z", "q", "s", "u", "v"))
+            
+            \(makeDecoderInit(
+                makeDecodeLine(name: "b", type: "Int"),
+                makeDecodeLenientLine(name: "d"),
+                makeDecodeLine(name: "z", type: "Int"),
+                makeDecodeLenientLine(name: "q"),
+                makeDecodeLenientLine(name: "s"),
+                makeDecodeLine(name: "u", type: "String"),
+                makeDecodeLine(name: "v", type: "[Int]")
+            ))
+            """ + decodeLenient(),
             diagnostics: [
+                peerDiagnosticSpec(line: 9, column: 5),
                 DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "a")), line: 3, column: 9),
-                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "b")), line: 4, column: 28),
+                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "c")), line: 5, column: 28),
                 
-                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "x")), line: 6, column: 9),
-                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "y")), line: 6, column: 24),
-                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "z")), line: 6, column: 40),
+                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "x")), line: 8, column: 9),
+                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "y")), line: 8, column: 24),
+//                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "z")), line: 6, column: 40),
                 
-                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "p")), line: 7, column: 9),
-                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "r")), line: 7, column: 35),
+                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "p")), line: 9, column: 28),
+                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "r")), line: 9, column: 54),
+                
+                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "t")), line: 12, column: 28),
+                DiagnosticSpec(.immutablePropertyWithInitialValue(TokenSyntax(stringLiteral: "w")), line: 15, column: 9),
             ],
             macros: testMacros
         )

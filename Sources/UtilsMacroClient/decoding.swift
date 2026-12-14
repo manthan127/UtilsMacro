@@ -37,17 +37,23 @@ struct x2: Decodable {
 @autoDecodable
 struct FailingCases: Decodable {
     let a: Int = 5
-    let b: Int = 5
+    var b: Int = 5
     @decodedFromString let c: Int = 5
-    @MainActor @decodedFromString var d: Int
+    @decodedFromString var d: Int
     
-    let x: Double = 2, y: String = "", z: Int = 0
-    let p: Double = 2, q: String, r: Int = 0
+    let x: Double = 2, y: String = "", z: Int
+    @decodedFromString let p: Double = 2, q: String, r: Int = 0
+    
+    @decodedFromString var s = "Str"
+    @decodedFromString let t = 6.28
+    
+    var u = "Str2", v = [1,2,3,4]
+    let w = "3"
 }
 
-//@autoDecodable
-//struct x3 {
-//    @decodedFromString(name: "stup") let a, b: Int
-//    @decodedFromString() let c: Double, d: String
-//    @decodedFromString(name: "stup5") var e: Double, f: Int = 5
-//}
+@autoDecodable
+struct x3 {
+    @decodedFromString(name: "stup") let a, b: Int
+    @decodedFromString() let c: Double, d: String
+    @decodedFromString(name: "stup5") var e: Double, f: Int = 5
+}

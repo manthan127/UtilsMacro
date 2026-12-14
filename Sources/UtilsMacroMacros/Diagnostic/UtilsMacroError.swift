@@ -2,6 +2,7 @@ import Foundation
 import SwiftDiagnostics
 
 let diagnosticDomain = "UtilsMacro"
+let innerMacroStr = "decodedFromString"
 
 enum UtilsMacroError: String, Error, DiagnosticMessage {
     /// The macro's first argument was missing or was not a plain string literal.

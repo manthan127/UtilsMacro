@@ -68,23 +68,32 @@ enum DecodingMacroDiagnostic: DiagnosticMessage {
         }
     }
     
-    func getReplacementNode(node: VariableDeclSyntax) -> String {
-        let bindingSpecifier = node.bindingSpecifier
-        let attributes = node.attributes //TODO: modify this to only first inner macro to have params
+    func makeMacroWithRemovedParams(_ attributes: AttributeListSyntax) -> AttributeListSyntax {
+        guard let innerMacro = AutoDecodableMacro.findInnerMacro(attributes) else {
+            return attributes
+        }
+        let attribute = AttributeSyntax.init(stringLiteral: "@" + innerMacroStr + " ")
         
-        return AutoDecodableMacro.extractVariableSyntax(node).map {
-            "\(attributes)\(bindingSpecifier)\($0.name)\($0.typeAnnotation)" + ($0.initializer.map{"\($0)"} ?? "")
-        }.joined(separator: "\n")
+        var attributes = attributes
+        if let index = attributes.firstIndex(where: { $0 == .attribute(innerMacro) }) {
+            attributes[index] = .attribute(attribute)
+        }
+
+        return attributes
     }
     
-    func findInnerMacro(_ varDecl: VariableDeclSyntax) -> AttributeSyntax? {
-        for attr in varDecl.attributes {
-            if let attribute = attr.as(AttributeSyntax.self),
-               attribute.attributeName.trimmedDescription == "decodedFromString" {
-                return attribute
-            }
+    func getReplacementNode(node: VariableDeclSyntax) -> String {
+        let varSyntax = AutoDecodableMacro.extractVariableSyntax(node)
+        
+        guard let x = varSyntax.first else { return "" }
+        let attributes = makeMacroWithRemovedParams(node.attributes)
+        
+        let a = x.make(attributes: node.attributes, bindingSpecifier: node.bindingSpecifier)
+        let b = varSyntax.dropFirst().map {
+            $0.make(attributes: attributes, bindingSpecifier: node.bindingSpecifier)
         }
-        return nil
+        
+        return ([a] + b).joined(separator: "\n")
     }
 }
 

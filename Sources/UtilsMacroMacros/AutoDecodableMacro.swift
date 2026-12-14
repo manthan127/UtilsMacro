@@ -75,7 +75,7 @@ extension AutoDecodableMacro {
         
         let varDetails = getVariableNamesAndType(varDecl, context: context)
         
-        guard let attribute = findInnerMacro(varDecl) else {
+        guard let attribute = findInnerMacro(varDecl.attributes) else {
             return varDetails.asVariableProperties(rawVal: nil, defaultValue: nil, macroAttached: false)
         }
         
@@ -98,10 +98,10 @@ extension AutoDecodableMacro {
     }
     
     /// Finds the `@decodedFromString` attribute attached to `varDecl`, if there is one.
-    static func findInnerMacro(_ varDecl: VariableDeclSyntax) -> AttributeSyntax? {
-        for attr in varDecl.attributes {
+    static func findInnerMacro(_ attributes: AttributeListSyntax) -> AttributeSyntax? {
+        for attr in attributes {
             if let attribute = attr.as(AttributeSyntax.self),
-               attribute.attributeName.trimmedDescription == "decodedFromString" {
+               attribute.isInnerMacro {
                 return attribute
             }
         }
@@ -158,6 +158,41 @@ extension AutoDecodableMacro {
             }
         }
         
-        return variables
+        return variables + variableNames.compactMap {
+            if let initializer = $0.1, // invalid swift if this fails
+               let type = getType(initializer: initializer.value) {
+                VariableSyntax(name: $0.0, typeAnnotation: type, initializer: $0.1)
+            } else {
+                nil
+            }
+        }
+    }
+    
+    static func getType(initializer: ExprSyntax) -> TypeAnnotationSyntax? {
+        guard let type = getTypeString(initializer) else { return nil }
+        return TypeAnnotationSyntax(type: TypeSyntax(stringLiteral: type))
+    }
+    
+    static func getTypeString(_ expr: ExprSyntax) -> String? {
+        if let d = expr.as(DictionaryExprSyntax.self) {
+            if case .elements(let dictionaryElementListSyntax) = d.content, let f = dictionaryElementListSyntax.first,
+               let key = getTypeString(f.key), let value = getTypeString(f.value) {
+                return "[ \(key) : \(value) ]"
+            }
+        }
+        if let a = expr.as(ArrayExprSyntax.self) {
+            if let f = a.elements.first?.expression, let elemenType = getTypeString(f) {
+                return "[\(elemenType)]"
+            }
+        }
+        
+        return switch expr.kind {
+        case .booleanLiteralExpr: "Bool"
+        case .floatLiteralExpr  : "Double"
+        case .integerLiteralExpr: "Int"
+        case .stringLiteralExpr : "String"
+            // might need need extra cases for different way to declare string such as "<content>", """<content>""", #"<content>"#, etc...
+        default: nil // function call or something so can't do any thing on macro side to know anything about data type
+        }
     }
 }

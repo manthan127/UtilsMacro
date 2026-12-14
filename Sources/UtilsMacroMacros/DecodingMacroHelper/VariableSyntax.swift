@@ -4,6 +4,10 @@ struct VariableSyntax {
     let name: PatternSyntax
     let typeAnnotation: TypeAnnotationSyntax
     let initializer: InitializerClauseSyntax?
+    
+    func make(attributes: AttributeListSyntax, bindingSpecifier: TokenSyntax) -> String {
+        "\(attributes)\(bindingSpecifier)\(name)\(typeAnnotation)" + (initializer.map{"\($0)"} ?? "")
+    }
 }
 
 extension Array where Element == VariableSyntax {

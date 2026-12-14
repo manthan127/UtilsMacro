@@ -1,5 +1,11 @@
 import SwiftSyntax
 
+extension AttributeSyntax {
+    var isInnerMacro: Bool {
+        attributeName.trimmedDescription == "decodedFromString"
+    }
+}
+
 extension TypeSyntax {
     var isOptional: Bool {
         return self.unwrappedType != self
